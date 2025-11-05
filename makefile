@@ -3,7 +3,7 @@ CXX = g++
 CXXFLAGS = -Wall -std=c++17 -g
 
 # Target executable name
-TARGET = program
+TARGET = main
 
 # Source files
 SRCS = main.cpp PasswordManger.cpp

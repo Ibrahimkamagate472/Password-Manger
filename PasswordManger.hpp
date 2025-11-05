@@ -1,8 +1,10 @@
 #include <fstream>
 #include <iostream>
+#include <string>
 #include <iterator>
 
-#ifdef PASSWORDMANGER_H
+
+#ifndef PASSWORDMANGER_H
 #define PASSWORDMANGER_H
 
 class PasswordManger{
@@ -10,7 +12,8 @@ class PasswordManger{
         std::string account_;
         std::string username_;
         std::string password_;
-        std::string fileName_;
+        std::fstream file_;
+        std::string file_name_ = "PasswordManger.txt";
 
     public:
 
@@ -21,7 +24,6 @@ class PasswordManger{
          */
         PasswordManger();
 
-
         /**
          * @brief Function adds a new account and password if not there
          * 
@@ -31,7 +33,7 @@ class PasswordManger{
          * 
          * @return true of false if was able to add
          */
-        bool addAccount(const& account_, const& username_, const& password_);
+        bool addAccount(const std::string& account_, const std::string& username_, const std::string& password_);
 
         /**
          * @breif Function is contains and could be used as a helper functio
@@ -42,7 +44,7 @@ class PasswordManger{
          * 
          * @return true or false if contains
          */
-        bool contains(const& account_, const& username_, const& password_)const;
+        bool contains(const std::string& account_, const std::string& username_, const std::string& password_)const;
 
         /**
          * @brief Function removes the username and password
@@ -54,7 +56,8 @@ class PasswordManger{
          * 
          * @return true or false if successful
          */
-        bool remove(const& account_, const& username_, const& password_);
+        bool remove(const std::string& account_, const std::string& username_, const std::string& password_);
+
 
         //SETTERS
 
@@ -62,22 +65,25 @@ class PasswordManger{
          * 
          * @brief Function sets account_ to the one the user wants to find 
          * 
+         * @param a const reference to the name of the account
          */
-        void setAccountNmae();
+        void setAccountNane(const std::string& account);
 
         /**
          * 
          * @brief Function sets usename_ to the one the user wants to find 
          * 
+         * @param a const reference to the username
          */
-        void setUsername();
+        void setUsername(const std::string& username);
 
         /**
          * 
          * @brief Function sets password_ to the one the user wants to find 
          * 
+         * @param a const reference to the password
          */
-        void setPassword();
+        void setPassword(const std::string& password);
 
 
         //GETTERS
@@ -88,7 +94,7 @@ class PasswordManger{
          * 
          * @return string for the user
          */
-        std::string userNameGetter(const& account_)const;
+        void userNameGetter(const std::string& account_);
 
         /**
          * @brief Function gets the password for an account
@@ -97,7 +103,7 @@ class PasswordManger{
          * 
          * @return string for the password
          */
-        std::string passwordGetter(const& account_)const;
+        void passwordGetter(const std::string& account_);
 
         /**
          * @brief Function gets the username and password for an account
@@ -106,8 +112,7 @@ class PasswordManger{
          * 
          * @return string of the username and password for the account
          */
-        std::string accountGetter(const& account_)const;
-
+        void accountGetter(const std::string& account_);
 
 
         //UPDATE
@@ -120,7 +125,7 @@ class PasswordManger{
          * 
          * @return true or false if user name was successfully updated
          */
-        bool updateUserName(const& account_, const& username_);
+        bool updateUserName(const std::string& account_, const std::string& username_);
         
         /**
          * @brief Function updates a password for an accout 
@@ -131,7 +136,7 @@ class PasswordManger{
          * 
          * @return true or false if successful
          */
-        bool updatePassword(const& account_, const& password_);
-}
+        bool updatePassword(const std::string, std::string& account_, const std::string& password_);
+};
 #endif
-#include "PasswordManger.cpp";
+//#include "PasswordManger.cpp"
