@@ -29,9 +29,26 @@ PasswordManger::PasswordManger(){
  * 
  * @return true or false if contains
  */
-bool PasswordManger::contains(const std::string& account_, const std::string& username_, const std::string& password_)const{
-    return 0;
+bool PasswordManger::contains(const std::string& account_){
+    //open the file in read only mode
+    file_.open(file_name_, std::ios::in);
+    
+    std::string line_;
+
+    //goes through each line of the file
+    while (std::getline(file_, line_)) {
+        //checks each line we on is the account name that we are looking for
+        //since account names is the first thing the user input it would be 
+        //the first thing we see when searching
+        if (line_.find(account_) != std::string::npos){
+            file_.close();
+            return true;
+        }
+    }
+    file_.close();
+    return false;
 }
+
 //SETTERS
 
 /**
@@ -74,55 +91,37 @@ void PasswordManger::setPassword(const std::string& password){
  * @return string for the user
  */
 void PasswordManger::userNameGetter(const std::string& account_){
-    //check if there is an account on file with that name
-    if(!contains(account_, "", "")){
-        std::cout << "There is no account saved under that name\n";
-    }
+      //open the file in read only mode
+      std::ifstream file_(file_name_);
 
-    //open the file in read only mode
-    file_.open(file_name_, std::ios::in);
-
-    std::string name_;
-    std::string line_;
-
-    //goes through each line of the file
-    while (std::getline(file_, line_)) {
-        //checks each line we on is the account name that we are looking for
-        //since account names is the first thing the user input it would be 
-        //the first thing we see when searching
-        if (line_.find(account_) != std::string::npos){
-
-            //if found we use two itrs to locate the two bars
-            //since what we looking for is in the middle 
-            auto first_bar_ = std::find(line_.begin(), line_.end(), '|');
-            auto second_bar_ = std::find(first_bar_ + 1, line_.end(), '|');
-
-            //double check that we are not at the end
-            if(first_bar_ != line_.end() && second_bar_ != line_.end()){
-
-                //the begin of the username
-                auto start_username_ = first_bar_ + 2;
-
-                //go throught and add the username char by char until we reach the second bar
-                while(start_username_ != second_bar_ -1){
-                    name_  += *start_username_;
-                    ++start_username_;
-                }
-            }  
-        }
-    }
-    file_.close();
-    std::cout << "The username that you are looking for is: " << name_ << std::endl;
+      //make sure the file is opened
+      if(!file_.is_open()){
+          std::cout << "There was an error opening the file.\n";
+      }
+  
+      bool found_ = false;
+      std::string line_;
+  
+      //Loops throught the file line by line 
+      while(std::getline(file_, line_)){
+          if(line_.find(account_) != std::string::npos){
+              found_ = true;
+              
+              //locates the bars 
+              size_t first_bar_ = line_.find('|');
+              size_t second_bar_ = line_.find('|', first_bar_ + 1);
+            
+              //store the substring of username
+              if(second_bar_ != std::string::npos){
+                  setUsername(line_.substr( first_bar_ +2, second_bar_ - (first_bar_+2)));
+                  std::cout << "The username for your " << account_ << " account is: "<< username_ << "." << std::endl;
+              }
+          }
+      }
+      if(!found_){
+          std::cout << "There was no account with that name one file.\n";
+      }
 }
-
-
-
-
-
-
-
-
-
 
 
 // /**
@@ -132,10 +131,39 @@ void PasswordManger::userNameGetter(const std::string& account_){
 //  * 
 //  * @return string for the password
 //  */
-// std::string PasswordManger::passwordGetter(const std::string& account_){
-//     return "";
+void PasswordManger::passwordGetter(const std::string& account_){
+    //open the file in read only mode
+    std::ifstream file_(file_name_);
 
-//}
+    //make sure the file is opened
+    if(!file_.is_open()){
+        std::cout << "There was an error opening the file.\n";
+    }
+
+    bool found_ = false;
+    std::string line_;
+
+    //Loops throught the file line by line 
+    while(std::getline(file_, line_)){
+        if(line_.find(account_) != std::string::npos){
+            found_ = true;
+            
+            //locates the bars 
+            size_t second_bar_ = line_.find('|');
+            second_bar_ = line_.find('|', second_bar_ + 1);
+
+            //store the substring of password
+            if(second_bar_ != std::string::npos){
+                setPassword(line_.substr(second_bar_ + 2 ));
+                std::cout << "The password for your " << account_ << " account is: "<< password_ << "." <<std::endl;
+            }
+        }
+    }
+    if(!found_){
+        std::cout << "There was no account with that name one file.\n";
+    }
+}
+
 
 // /**
 //  * @brief Function gets the username and password for an account
@@ -144,6 +172,37 @@ void PasswordManger::userNameGetter(const std::string& account_){
 //  * 
 //  * @return string of the username and password for the account
 //  */
-// std::string PasswordManger::accountGetter(const std::string& account_){
-//     return "";
-// }
+void PasswordManger::accountGetter(const std::string& account_){
+    //open the file in read only mode
+    std::ifstream file_(file_name_);
+
+    //make sure the file is opened
+    if(!file_.is_open()){
+        std::cout << "There was an error opening the file.\n";
+    }
+
+    bool found_ = false;
+    std::string line_;
+
+    //Loops throught the file line by line 
+    while(std::getline(file_, line_)){
+        if(line_.find(account_) != std::string::npos){
+            found_ = true;
+            
+              //locates the bars 
+              size_t first_bar_ = line_.find('|');
+              size_t second_bar_ = line_.find('|', first_bar_ + 1);
+
+            //store the substring of username and password
+            if(second_bar_ != std::string::npos){
+                setUsername(line_.substr( first_bar_ +2, second_bar_ - (first_bar_+2)));
+                setPassword(line_.substr(second_bar_ + 2 ));
+                std::cout << "The password for your " << account_ << " account is: "<< "." <<username_
+                << " and the password is: " << password_ << std::endl;
+            }
+        }
+    }
+    if(!found_){
+        std::cout << "There was no account with that name one file\n";
+    }
+}

@@ -44,7 +44,7 @@ class PasswordManger{
          * 
          * @return true or false if contains
          */
-        bool contains(const std::string& account_, const std::string& username_, const std::string& password_)const;
+        bool contains(const std::string& account_);
 
         /**
          * @brief Function removes the username and password

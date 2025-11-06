@@ -6,7 +6,8 @@
 
 int main(){
     PasswordManger test = PasswordManger();
-    test.userNameGetter("apple");
+    test.accountGetter("xbox");
+    //test.passwordGetter("xbox");
 
 
     std::cout << "hi";
