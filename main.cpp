@@ -6,8 +6,9 @@
 
 int main(){
     PasswordManger test = PasswordManger();
-    test.accountGetter("xbox");
+    //test.updatePassword("xbox", "ibby2fresh158");
     //test.passwordGetter("xbox");
+    test.remove("chase");
 
 
     std::cout << "hi";

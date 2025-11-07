@@ -33,7 +33,7 @@ class PasswordManger{
          * 
          * @return true of false if was able to add
          */
-        bool addAccount(const std::string& account_, const std::string& username_, const std::string& password_);
+        bool addAccount(const std::string& account, const std::string& username, const std::string& password);
 
         /**
          * @breif Function is contains and could be used as a helper functio
@@ -44,7 +44,7 @@ class PasswordManger{
          * 
          * @return true or false if contains
          */
-        bool contains(const std::string& account_);
+        bool contains(const std::string& account);
 
         /**
          * @brief Function removes the username and password
@@ -56,7 +56,7 @@ class PasswordManger{
          * 
          * @return true or false if successful
          */
-        bool remove(const std::string& account_, const std::string& username_, const std::string& password_);
+        bool remove(const std::string& account);
 
 
         //SETTERS
@@ -94,7 +94,7 @@ class PasswordManger{
          * 
          * @return string for the user
          */
-        void userNameGetter(const std::string& account_);
+        void userNameGetter(const std::string& account);
 
         /**
          * @brief Function gets the password for an account
@@ -103,7 +103,7 @@ class PasswordManger{
          * 
          * @return string for the password
          */
-        void passwordGetter(const std::string& account_);
+        void passwordGetter(const std::string& account);
 
         /**
          * @brief Function gets the username and password for an account
@@ -112,7 +112,7 @@ class PasswordManger{
          * 
          * @return string of the username and password for the account
          */
-        void accountGetter(const std::string& account_);
+        void accountGetter(const std::string& account);
 
 
         //UPDATE
@@ -125,7 +125,7 @@ class PasswordManger{
          * 
          * @return true or false if user name was successfully updated
          */
-        bool updateUserName(const std::string& account_, const std::string& username_);
+        bool updateUserName(const std::string& account, const std::string& username);
         
         /**
          * @brief Function updates a password for an accout 
@@ -136,7 +136,7 @@ class PasswordManger{
          * 
          * @return true or false if successful
          */
-        bool updatePassword(const std::string, std::string& account_, const std::string& password_);
+        bool updatePassword(const std::string& account, const std::string& password);
 };
 #endif
 //#include "PasswordManger.cpp"
