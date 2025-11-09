@@ -6,7 +6,7 @@ CXXFLAGS = -Wall -std=c++17 -g
 TARGET = main
 
 # Source files
-SRCS = main.cpp PasswordManger.cpp
+SRCS = main.cpp PasswordManger.cpp Encrypter.cpp Decrypter.cpp
 
 # Object files
 OBJS = $(SRCS:.cpp=.o)

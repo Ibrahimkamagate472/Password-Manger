@@ -1,5 +1,5 @@
 #include "PasswordManger.hpp"
-
+#include "Encrypter.hpp"
 
 /**
  * @brief Defult constructor
@@ -88,6 +88,11 @@ bool PasswordManger::addAccount(const std::string& account, const std::string& u
 
     std::cout << "The account was successfully added.\n";
     file_.close();
+
+
+    Encrypter enc;
+    enc.encryptFile(file_name_);
+
     return true;
 
 }

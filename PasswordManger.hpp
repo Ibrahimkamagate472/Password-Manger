@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include <iterator>
+#include "Encrypter.hpp"
 
 
 #ifndef PASSWORDMANGER_H

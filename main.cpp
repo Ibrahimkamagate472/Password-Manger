@@ -1,4 +1,5 @@
 #include "PasswordManger.hpp"
+#include "Encrypter.hpp"
 
 
 
@@ -6,9 +7,9 @@
 
 int main(){
     PasswordManger test = PasswordManger();
-    //test.updatePassword("xbox", "ibby2fresh158");
+    test.addAccount("xbox1s", "ibby2fresh158", "sample");
     //test.passwordGetter("xbox");
-    test.remove("chase");
+    //test.remove("chase");
 
 
     std::cout << "hi";
