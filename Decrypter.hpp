@@ -8,6 +8,7 @@
 class Decrypter{
 
     private:
+        std::string key = "Secret123";
         /**
          * @brief Function is a helper function decrypt string 
          * 
@@ -15,7 +16,7 @@ class Decrypter{
          * 
          * @return a string that has been decrypted
          */
-        std::string decrypterBlock(std::string d_block_);
+        std::string decrypterBlock(const std::string& d_block_);
 
 
     public:
@@ -24,7 +25,7 @@ class Decrypter{
          * 
          * @param const reference to the name of the file that is encrypted
          */
-        void decrypterFile();
+        void decrypterFile(const std::string& file_name_);
 
 };
 #endif

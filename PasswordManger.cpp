@@ -1,5 +1,6 @@
 #include "PasswordManger.hpp"
-#include "Encrypter.hpp"
+
+
 
 /**
  * @brief Defult constructor
@@ -7,15 +8,21 @@
  * isnt already made on the user local computer
  */
 PasswordManger::PasswordManger(){
-    //trys to open the file in read only mode
-    file_.open(file_name_, std::ios::in);
+    //opens the file in read only mode
+    std::ifstream file_(file_name_);
 
     //if file is not there then create one
     if(!file_.is_open()){
+        file_.close();
         //creates the file and add labels if there is no file
-        std::ofstream file_(file_name_);
-        file_ << "Account | Username | Passwords";
+        std::ofstream new_file_(file_name_);
+        new_file_ << "Account | Username | Password" << std::endl;
+
+        new_file_.close();
+        //encrypts the file
+        encrypter_.encryptFile(file_name_);
     }
+
     //closes the file when done
     file_.close();
 }
@@ -30,7 +37,7 @@ PasswordManger::PasswordManger(){
  * 
  * @param const reference to the name of the account
  */
-void PasswordManger::setAccountNane(const std::string& account){
+void PasswordManger::setAccountName(const std::string& account){
     account_ = account;
 }
 
@@ -66,35 +73,34 @@ void PasswordManger::setPassword(const std::string& password){
  * @return true of false if was able to add
  */
 bool PasswordManger::addAccount(const std::string& account, const std::string& username, const std::string& password){
-    setAccountNane(account);
+    setAccountName(account);
     setUsername(username);
     setPassword(password);
 
+    decrypter_.decrypterFile(file_name_);
     //checks and see if that account is already there
     if(contains(account_)){
-        std::cout << "There is an account on file already for " << account_ << ".\n";
+        std::cout << "There is already an account on file for " << account_ << "." << std::endl;
+        encrypter_.encryptFile(file_name_);
         return false;
     }
 
     std::ofstream file_(file_name_, std::ios::app);
-
     if(!file_.is_open()){
-        std::cout << "There was an error opening the file.\n";
+        std::cout << "There was an error opening the file." << std::endl;
+        encrypter_.encryptFile(file_name_);
         return false;
     }
 
     //add it
     file_ << account_ << " | " << username_ << " | " << password_ << std::endl;
 
-    std::cout << "The account was successfully added.\n";
+    std::cout << "The account was successfully added." << std::endl;
+
     file_.close();
-
-
-    Encrypter enc;
-    enc.encryptFile(file_name_);
-
+    //encrypts it again
+    encrypter_.encryptFile(file_name_);
     return true;
-
 }
 
 /**
@@ -108,36 +114,45 @@ bool PasswordManger::addAccount(const std::string& account, const std::string& u
  * @return true or false if successful
  */
 bool PasswordManger::remove(const std::string& account){
-    setAccountNane(account);
+    setAccountName(account);
 
+    //decrypt the file to be able to write
+    decrypter_.decrypterFile(file_name_);
     std::ifstream file_(file_name_);
     if(!file_.is_open()){
-        std::cout << "There was an error opening the file.\n";
+        std::cout << "There was an error opening the file." << std::endl;
         return false;
     }
 
+    //makes a temp file to add everything besides what we want to remove
     std::ofstream temp_file_("temp.txt");
     if(!temp_file_.is_open()){
-        std::cout << "There was an error opening the file.\n";
+        std::cout << "There was an error opening the file." << std::endl;
         return false;
     }
 
     std::string line;
+
+    //goes through the file line by line
     while(getline(file_, line)){
+        //if we find what we want to remove we skip adding it to the temp file 
         if(line.find(account_) != std::string::npos){
            continue;
         }else{
-            temp_file_ << line << "\n";
+            temp_file_ << line << std::endl;
         }
     }
 
     file_.close();
     temp_file_.close();
-
+    
     //delete the orginal
     std::remove(file_name_.c_str());
     //renames the name to the orgial file name
     std::rename("temp.txt", file_name_.c_str());
+
+    encrypter_.encryptFile(file_name_);
+
 
     return true;
 }
@@ -153,9 +168,10 @@ bool PasswordManger::remove(const std::string& account){
  * @return true or false if contains
  */
 bool PasswordManger::contains(const std::string& account){
-    setAccountNane(account);
+    setAccountName(account);
+
     //open the file in read only mode
-    file_.open(file_name_, std::ios::in);
+    std::ifstream file_(file_name_);
     
     std::string line_;
 
@@ -164,11 +180,13 @@ bool PasswordManger::contains(const std::string& account){
         //checks each line we on is the account name that we are looking for
         //since account names is the first thing the user input it would be 
         //the first thing we see when searching
-        if (line_.find(account_) != std::string::npos){
+        if(line_.rfind(account_ + " | ", 0) == 0){
             file_.close();
             return true;
         }
     }
+
+
     file_.close();
     return false;
 }
@@ -184,14 +202,16 @@ bool PasswordManger::contains(const std::string& account){
  * @return string for the user
  */
 void PasswordManger::userNameGetter(const std::string& account){
-    setAccountNane(account);
+    setAccountName(account);
+
+    decrypter_.decrypterFile(file_name_);
 
     //open the file in read only mode
     std::ifstream file_(file_name_);
 
     //make sure the file is opened
     if(!file_.is_open()){
-        std::cout << "There was an error opening the file.\n";
+        std::cout << "There was an error opening the file." <<std::endl;
     }
 
     bool found_ = false;
@@ -207,49 +227,53 @@ void PasswordManger::userNameGetter(const std::string& account){
             size_t second_bar_ = line_.find('|', first_bar_ + 1);
         
             //store the substring of username
-            if(second_bar_ != std::string::npos){
+            if(second_bar_ != std::string::npos && found_){
                 setUsername(line_.substr( first_bar_ +2, second_bar_ - (first_bar_+2)));
                 std::cout << "The username for your " << account_ << " account is: "<< username_ << "." << std::endl;
             }
         }
     }
     if(!found_){
-        std::cout << "There was no account with that name one file.\n";
+        std::cout << "There was no account with that name one file." << std::endl;
     }
+    file_.close();
+    encrypter_.encryptFile(file_name_);
 }
 
 
-// /**
-//  * @brief Function gets the password for an account
-//  * 
-//  * @param const string reference to the name of the account
-//  * 
-//  * @return string for the password
-//  */
+/**
+ * @brief Function gets the password for an account
+ * 
+ * @param const string reference to the name of the account
+ * 
+ * @return string for the password
+ */
 void PasswordManger::passwordGetter(const std::string& account){
-    setAccountNane(account);
+    setAccountName(account);
+
+    
+    decrypter_.decrypterFile(file_name_);
+
     //open the file in read only mode
     std::ifstream file_(file_name_);
-
     //make sure the file is opened
     if(!file_.is_open()){
-        std::cout << "There was an error opening the file.\n";
+        std::cout << "There was an error opening the file." << std::endl;
     }
 
-    bool found_ = false;
     std::string line_;
+    bool found_ = false;
 
     //Loops throught the file line by line 
     while(std::getline(file_, line_)){
         if(line_.find(account_) != std::string::npos){
             found_ = true;
-            
-            //locates the bars 
+            //locates the bars
             size_t second_bar_ = line_.find('|');
             second_bar_ = line_.find('|', second_bar_ + 1);
 
             //store the substring of password
-            if(second_bar_ != std::string::npos){
+            if(second_bar_ != std::string::npos && found_){
                 setPassword(line_.substr(second_bar_ + 2 ));
                 std::cout << "The password for your " << account_ << " account is: "<< password_ << "." <<std::endl;
             }
@@ -258,6 +282,8 @@ void PasswordManger::passwordGetter(const std::string& account){
     if(!found_){
         std::cout << "There was no account with that name one file.\n";
     }
+    file_.close();
+    encrypter_.encryptFile(file_name_);
 }
 
 // /**
@@ -268,13 +294,16 @@ void PasswordManger::passwordGetter(const std::string& account){
 //  * @return string of the username and password for the account
 //  */
 void PasswordManger::accountGetter(const std::string& account){
-    setAccountNane(account);
+    setAccountName(account);
+    
+    decrypter_.decrypterFile(file_name_);
+
     //open the file in read only mode
     std::ifstream file_(file_name_);
 
     //make sure the file is opened
     if(!file_.is_open()){
-        std::cout << "There was an error opening the file.\n";
+        std::cout << "There was an error opening the file." << std::endl;
     }
 
     bool found_ = false;
@@ -290,17 +319,19 @@ void PasswordManger::accountGetter(const std::string& account){
                 size_t second_bar_ = line_.find('|', first_bar_ + 1);
 
             //store the substring of username and password
-            if(second_bar_ != std::string::npos){
+            if(second_bar_ != std::string::npos && found_){
                 setUsername(line_.substr( first_bar_ +2, second_bar_ - (first_bar_+2)));
                 setPassword(line_.substr(second_bar_ + 2 ));
-                std::cout << "The password for your " << account_ << " account is: "<< "." <<username_
+                std::cout << "The password for your " << account_ << " account is: "<< " " <<username_
                 << " and the password is: " << password_ << std::endl;
             }
         }
     }
     if(!found_){
-        std::cout << "There was no account with that name one file\n";
+        std::cout << "There was no account with that name one file" << std::endl;
     }
+    encrypter_.encryptFile(file_name_);
+    file_.close();
 }
 
 
@@ -315,19 +346,22 @@ void PasswordManger::accountGetter(const std::string& account){
  * @return true or false if user name was successfully updated
  */
 bool PasswordManger::updateUserName(const std::string& account, const std::string& username){
-    setAccountNane(account);
+    setAccountName(account);
     setUsername(username);
+
+    decrypter_.decrypterFile(file_name_);
+
     //open the file to be able to write 
     std::ifstream file_(file_name_);
     if(!file_.is_open()){
-        std::cout << "There was an error opening the file.\n";
+        std::cout << "There was an error opening the file." << std::endl;
         return false;
     }
 
     //create a temp file
     std::ofstream temp_file_("temp.txt");
     if(!temp_file_.is_open()){
-        std::cout << "There was an error an file.\n";
+        std::cout << "There was an error an file." << std::endl;
         return false;
     }
 
@@ -343,10 +377,10 @@ bool PasswordManger::updateUserName(const std::string& account, const std::strin
             size_t first_bar_ = line_.find('|');
             size_t second_bar_ = line_.find('|', first_bar_ + 1);
 
-            if(first_bar_ != std::string::npos && second_bar_ != std::string::npos){
+            if(first_bar_ != std::string::npos && second_bar_ != std::string::npos && found_){
                 //stors the updated username in a string
                 std::string updated_line = line_.substr(0, first_bar_ + 2) + username_ + " " + line_.substr(second_bar_);
-                std::cout << "Your username for your" << account_ << " was successfully updated\n";
+                std::cout << "Your username for your" << account_ << " was successfully updated." << std::endl;
                 
                 //add that string to the temp file
                 temp_file_ << updated_line << std::endl;
@@ -360,7 +394,7 @@ bool PasswordManger::updateUserName(const std::string& account, const std::strin
 
     //if we didn't find the account we just delete the temp file
     if(!found_){
-        std::cout << "There was no account with that name one file\n";
+        std::cout << "There was no account with that name one file." <<std::endl;
         std::remove("temp.txt");
         return false;
     }
@@ -372,6 +406,9 @@ bool PasswordManger::updateUserName(const std::string& account, const std::strin
     std::remove(file_name_.c_str());
     //renames the name to the orgial file name
     std::rename("temp.txt", file_name_.c_str());
+
+
+    encrypter_.encryptFile(file_name_);
 
     return true;
 }
@@ -386,8 +423,10 @@ bool PasswordManger::updateUserName(const std::string& account, const std::strin
  * @return true or false if successful
  */
 bool PasswordManger::updatePassword(const std::string& account, const std::string& password){
-    setAccountNane(account);
+    setAccountName(account);
     setPassword(password);
+
+    decrypter_.decrypterFile(file_name_);
 
     //open the file to be able to write 
     std::ifstream file_(file_name_);
@@ -415,7 +454,7 @@ bool PasswordManger::updatePassword(const std::string& account, const std::strin
             size_t second_bar_ = line_.find('|');
             second_bar_ = line_.find('|', second_bar_ + 1);
 
-            if(second_bar_ != std::string::npos){
+            if(second_bar_ != std::string::npos && found_){
                 //stors the updated username in a string
                 std::string updated_line = line_.substr(0, second_bar_ + 1) + password_;
                 std::cout << "Your password for your " << account_ << " was successfully updated\n";
@@ -440,10 +479,15 @@ bool PasswordManger::updatePassword(const std::string& account, const std::strin
     file_.close();
     temp_file_.close();
 
+
     //delete the orginal
     std::remove(file_name_.c_str());
     //renames the name to the orgial file name
     std::rename("temp.txt", file_name_.c_str());
+
+
+    encrypter_.encryptFile(file_name_);
+
 
     return true;
 }

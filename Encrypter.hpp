@@ -8,9 +8,10 @@
 
 class Encrypter{
     private:
-        std::string key = "start";
+        std::string key = "Secret123";
         /**
-         * @brief Function encrypts the file line by line 
+         * @brief Function is the helper function forencryptFile
+         *  encrypts the file line by line 
          * 
          * @param const reference to each line in the file
          * 
@@ -20,10 +21,10 @@ class Encrypter{
 
     public:
         /**
+         * @brief Function is the main function to encrpty the file
          * 
+         * @param const reference to the file name that we will be encrypting 
          * 
-         * @param
-         * @param
          */
         void encryptFile(const std::string& file_name_);
 };

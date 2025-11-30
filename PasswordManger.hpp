@@ -3,6 +3,7 @@
 #include <string>
 #include <iterator>
 #include "Encrypter.hpp"
+#include "Decrypter.hpp"
 
 
 #ifndef PASSWORDMANGER_H
@@ -13,7 +14,8 @@ class PasswordManger{
         std::string account_;
         std::string username_;
         std::string password_;
-        std::fstream file_;
+        Encrypter encrypter_;
+        Decrypter decrypter_;
         std::string file_name_ = "PasswordManger.txt";
 
     public:
@@ -68,7 +70,7 @@ class PasswordManger{
          * 
          * @param a const reference to the name of the account
          */
-        void setAccountNane(const std::string& account);
+        void setAccountName(const std::string& account);
 
         /**
          * 
